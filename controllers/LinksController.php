@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Osmium\Services\OsmiumLinks\Controllers;
 
 use Osmium\Core\Library\ImageTools;
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Modules\Admin\Services\OsmiumAdmin;
 use Osmium\Services\OsmiumLinks\Models\Link;
@@ -29,7 +30,7 @@ class LinksController extends AdminController
 
     public function index(): void
     {
-        $model = new Link($this->osmium->dataSource);
+        $model = new Link($this->database());
 
         $this->data['admin']['isAdmin'] = $this->isAdmin();
         $this->data['admin']['lists'] = require __DIR__ . '/../lists/links.php';
@@ -90,7 +91,7 @@ class LinksController extends AdminController
     {
         $details = $this->validateDetails($input);
         $logo = $this->validateLogo();
-        $model = new Link($this->osmium->dataSource);
+        $model = new Link($this->database());
 
         $newId = $model->create(
             name: $details['name'],
@@ -116,7 +117,7 @@ class LinksController extends AdminController
     {
         $details = $this->validateDetails($input);
         $logo = $this->validateLogo();
-        $model = new Link($this->osmium->dataSource);
+        $model = new Link($this->database());
 
         $existing = $model->getById($id);
         if (!$existing) throw new \InvalidArgumentException('Link not found');
@@ -141,7 +142,7 @@ class LinksController extends AdminController
      */
     private function deleteLink(int $id): array
     {
-        $model = new Link($this->osmium->dataSource);
+        $model = new Link($this->database());
         $link = $model->getById($id);
         if (!$link) throw new \InvalidArgumentException('Link not found');
 
@@ -156,7 +157,7 @@ class LinksController extends AdminController
      */
     private function restoreLink(int $id): array
     {
-        $model = new Link($this->osmium->dataSource);
+        $model = new Link($this->database());
         $link = $model->getAnyById($id);
         if (!$link) throw new \InvalidArgumentException('Link not found');
 
@@ -174,7 +175,7 @@ class LinksController extends AdminController
         $notAdmin = !$this->isAdmin();
         if ($notAdmin) throw new \Exception('Unauthorized');
 
-        $model = new Link($this->osmium->dataSource);
+        $model = new Link($this->database());
         $link = $model->getAnyById($id);
         if (!$link) throw new \InvalidArgumentException('Link not found');
 
@@ -193,7 +194,7 @@ class LinksController extends AdminController
         $notAdmin = !$this->isAdmin();
         if ($notAdmin) throw new \Exception('Unauthorized');
 
-        $model = new Link($this->osmium->dataSource);
+        $model = new Link($this->database());
         foreach ($model->listDeleted() as $link) {
             $this->removeLogoFile($link['logo_filename'] ?? null);
         }
@@ -405,5 +406,16 @@ class LinksController extends AdminController
             recordType: self::RECORD_TYPE,
             recordId: $id,
         );
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) {
+            throw new \LogicException('Database is not available.');
+        }
+
+        return $database;
     }
 }

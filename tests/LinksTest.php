@@ -65,7 +65,9 @@ class LinksTest extends DatabaseTestCase
         $this->assertContains('Keep', \array_column($brands, 'name'));
         $this->assertNotContains('Gone', \array_column($brands, 'name'));
         $this->assertNotContains('Other', \array_column($brands, 'name'));
-        $this->assertSame($keep, (int) $link->getById($keep)['id']);
+        $kept = $link->getById($keep);
+        $this->assertNotNull($kept);
+        $this->assertSame($keep, (int) $kept['id']);
     }
 
     public function test_logo_is_a_site_relative_path_or_null(): void
