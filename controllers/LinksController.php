@@ -41,7 +41,7 @@ class LinksController extends AdminController
         $this->setView('links/index.phtml');
     }
 
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -82,6 +82,10 @@ class LinksController extends AdminController
     // Private Helpers
     // =========================================================================
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function createLink(array $input): array
     {
         $details = $this->validateDetails($input);
@@ -104,6 +108,10 @@ class LinksController extends AdminController
         return ['success' => true, 'id' => $newId];
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function updateLink(int $id, array $input): array
     {
         $details = $this->validateDetails($input);
@@ -128,6 +136,9 @@ class LinksController extends AdminController
         return ['success' => true, 'id' => $id];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function deleteLink(int $id): array
     {
         $model = new Link($this->osmium->dataSource);
@@ -140,6 +151,9 @@ class LinksController extends AdminController
         return ['success' => true, 'id' => $id];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function restoreLink(int $id): array
     {
         $model = new Link($this->osmium->dataSource);
@@ -152,6 +166,9 @@ class LinksController extends AdminController
         return ['success' => true, 'id' => $id];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function permanentlyDelete(int $id): array
     {
         $notAdmin = !$this->isAdmin();
@@ -168,6 +185,9 @@ class LinksController extends AdminController
         return ['success' => true, 'id' => $id];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function purgeDeleted(): array
     {
         $notAdmin = !$this->isAdmin();
@@ -185,6 +205,7 @@ class LinksController extends AdminController
     }
 
     /**
+     * @param array<string, mixed> $input
      * @return array{name: string, url: string, description: ?string, groupName: ?string, sortOrder: int}
      */
     private function validateDetails(array $input): array
@@ -246,6 +267,8 @@ class LinksController extends AdminController
     /**
      * Saves the checked upload into the logo folder under a new random name and returns that name. A logo with a side
      * over LOGO_MAX_DIMENSION is scaled down to fit (never up); a smaller one is moved as uploaded.
+     *
+     * @param array<string, mixed> $logo
      */
     private function saveLogo(array $logo): string
     {
@@ -267,6 +290,9 @@ class LinksController extends AdminController
         return $filename;
     }
 
+    /**
+     * @param array<string, mixed> $logo
+     */
     private function saveResized(array $logo, string $path): bool
     {
         $gdName = $logo['extension'] === 'jpg' ? 'jpeg' : $logo['extension']; // GD's name for the format
@@ -281,6 +307,10 @@ class LinksController extends AdminController
         return $encoder($resized, $path);
     }
 
+    /**
+     * @param array<string, mixed> $existing
+     * @param array<string, mixed>|null $logo
+     */
     private function applyLogoChange(Link $model, array $existing, ?array $logo, bool $remove): void
     {
         $hasNewLogo = $logo !== null;
@@ -307,6 +337,10 @@ class LinksController extends AdminController
         if ($exists) \unlink($path);
     }
 
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private function formatLink(array $row): array
     {
         $hasLogo = !empty($row['logo_filename']);
@@ -323,6 +357,10 @@ class LinksController extends AdminController
         ];
     }
 
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private function formatRecentLink(array $row): array
     {
         $changed = \max((string) ($row['updated_at'] ?? ''), (string) ($row['deleted_at'] ?? ''), (string) $row['created_at']);
@@ -337,6 +375,10 @@ class LinksController extends AdminController
         ];
     }
 
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private function formatDeletedLink(array $row): array
     {
         return [

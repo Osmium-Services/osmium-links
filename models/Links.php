@@ -55,6 +55,10 @@ class Links
         return $groups;
     }
 
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private function present(array $row): array
     {
         $hasLogo = !empty($row['logo_filename']);

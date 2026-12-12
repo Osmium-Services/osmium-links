@@ -19,7 +19,11 @@ class Link extends Model
         parent::__construct(database: $database, tableName: 'links');
     }
 
-    /** Every live link: ungrouped first, then by group, display order and name */
+    /**
+     * Every live link: ungrouped first, then by group, display order and name
+     *
+     * @return list<array<string, mixed>>
+     */
     public function listAll(): array
     {
         $this->database->query($this->loadSqlFile('link-list-all.sql'));
@@ -27,7 +31,11 @@ class Link extends Model
         return $this->database->resultset();
     }
 
-    /** Created, changed or deleted in the last 24 hours, newest first, capped at 10 */
+    /**
+     * Created, changed or deleted in the last 24 hours, newest first, capped at 10
+     *
+     * @return list<array<string, mixed>>
+     */
     public function listRecent(): array
     {
         $this->database->query($this->loadSqlFile('link-list-recent.sql'));
@@ -35,6 +43,9 @@ class Link extends Model
         return $this->database->resultset();
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function listDeleted(): array
     {
         $this->database->query($this->loadSqlFile('link-list-deleted.sql'));
@@ -42,6 +53,9 @@ class Link extends Model
         return $this->database->resultset();
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getById(int $id): ?array
     {
         $this->database->query($this->loadSqlFile('link-get-by-id.sql'));
@@ -51,7 +65,11 @@ class Link extends Model
         return $result ?: null;
     }
 
-    /** Like getById() but also finds soft-deleted links, for restore and permanent delete */
+    /**
+     * Like getById() but also finds soft-deleted links, for restore and permanent delete
+     *
+     * @return array<string, mixed>|null
+     */
     public function getAnyById(int $id): ?array
     {
         $this->database->query($this->loadSqlFile('link-get-any.sql'));
