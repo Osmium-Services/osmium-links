@@ -57,7 +57,7 @@ class Links
 
     /**
      * @param array<string, mixed> $row
-     * @return array<string, mixed>
+     * @return array{name: string, url: string, description: ?string, logo: ?string, group: ?string}
      */
     private function present(array $row): array
     {
@@ -67,7 +67,7 @@ class Links
         return [
             'name' => (string) $row['name'],
             'url' => (string) $row['url'],
-            'description' => $row['description'] ?? null,
+            'description' => isset($row['description']) ? (string) $row['description'] : null,
             'logo' => $hasLogo ? LinkText::LOGO_DIR . $row['logo_filename'] : null,
             'group' => $group !== '' ? $group : null,
         ];
